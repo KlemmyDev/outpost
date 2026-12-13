@@ -2,6 +2,7 @@ import type { ChildNode, Element } from 'domhandler'
 import { parseDocument } from 'htmlparser2'
 import { ToolError, type McpTool } from '#/platform/server/mcp.server'
 import { cleanArticle, encodePath } from './article.server'
+import type { Food } from './food/catalog'
 import { GUIDES_BOOK } from './guides/catalog'
 import type { Library } from './server'
 import { isAppBook, type Book, type SearchHit } from './types'
@@ -356,4 +357,66 @@ export function libraryTools(src: LibrarySource, origin: string): McpTool[] {
   }
 
   return [search, read]
+}
+
+// Food data
+
+/** What the food tool needs from the Library; small so tests can fake it. */
+export interface FoodLookup {
+  search(q: string, limit: number): Food[]
+}
+
+const SOURCE_LABEL: Record<Food['source'], string> = { afcd: 'AFCD, Australia', 'usda-sr': 'USDA', 'usda-foundation': 'USDA Foundation' }
+
+const g = (n: number | null, unit = 'g') => (n === null ? '?' : `${Number.isInteger(n) ? n : n.toFixed(1)} ${unit}`)
+
+/** One food's values, for 100 g or scaled to `grams`. */
+export function describeFood(f: Food, grams = 100): string {
+  const k = grams / 100
+  const s = (n: number | null, places = 1) => (n === null ? null : Math.round(n * k * 10 ** places) / 10 ** places)
+  const energy = f.kj === null && f.kcal === null ? 'energy ?' : `${fmt(s(f.kj, 0) ?? 0)} kJ (${fmt(s(f.kcal, 0) ?? 0)} kcal)`
+  const fat = `fat ${g(s(f.fat))}${f.satFat !== null ? ` (saturated ${g(s(f.satFat))})` : ''}`
+  const carbs = `carbohydrate ${g(s(f.carbs))}${f.sugars !== null ? ` (sugars ${g(s(f.sugars))})` : ''}`
+  return `${energy} · protein ${g(s(f.protein))} · ${fat} · ${carbs} · fibre ${g(s(f.fibre))} · sodium ${g(s(f.sodium, 0), 'mg')}`
+}
+
+export function foodTools(food: FoodLookup): McpTool[] {
+  return [
+    {
+      name: 'lookup_food',
+      readOnly: true,
+      description:
+        "Look up what a food contains: energy (kJ and kcal), protein, fat, carbohydrate, sugars, fibre and sodium, per 100 g, from the Australian Food Composition Database and USDA's data. Give a plain food name, like \"rolled oats\" or \"banana raw\", not a recipe or brand. Add grams to get the values for that amount. Look up each ingredient of a meal separately and add them up.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          food: { type: 'string', description: 'A food, in a few words, e.g. "chicken breast cooked".' },
+          grams: { type: 'number', minimum: 1, maximum: 5000, description: 'How much was eaten, in grams. Leave out for per 100 g.' },
+        },
+        required: ['food'],
+      },
+      async run(args) {
+        const q = str(args.food).slice(0, 120)
+        if (!q) throw new ToolError('Say which food in food.')
+        const grams = typeof args.grams === 'number' && args.grams > 0 && args.grams <= 5000 ? args.grams : null
+        let hits = food.search(q, 6)
+        // Nothing with every word: try the longest words on their own.
+        if (!hits.length) {
+          const words = q.split(/\s+/).filter((w) => w.length > 2).sort((a, b) => b.length - a.length)
+          for (const w of words.slice(0, 2)) {
+            hits = food.search(w, 6)
+            if (hits.length) break
+          }
+        }
+        if (!hits.length) return `No food in Outpost's food data matches “${q}”. Try a simpler name, like the main ingredient.`
+        const lines = [`Foods matching “${q}”, per 100 g${grams ? `, then for ${fmt(grams)} g` : ''}. Pick the closest:`]
+        hits.forEach((f, i) => {
+          lines.push('', `${i + 1}. ${f.name} (${SOURCE_LABEL[f.source]})`, `   100 g: ${describeFood(f)}`)
+          if (grams) lines.push(`   ${fmt(grams)} g: ${describeFood(f, grams)}`)
+        })
+        lines.push('', 'Values are typical averages; "?" means not measured.')
+        return lines.join('\n')
+      },
+    },
+  ]
 }

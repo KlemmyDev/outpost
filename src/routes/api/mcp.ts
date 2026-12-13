@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { librarySource, libraryTools } from '#/features/library/mcp.server'
+import { foodTools, librarySource, libraryTools } from '#/features/library/mcp.server'
 import { getLibraryReady } from '#/features/library/server'
 import { json } from '#/platform/server/http.server'
 import { getMcpKey, handleBody, keyMatches, type McpTool } from '#/platform/server/mcp.server'
@@ -18,7 +18,11 @@ async function tools(request: Request): Promise<McpTool[]> {
   const out: McpTool[] = []
   if (p.features.isEnabled('library')) {
     const library = await getLibraryReady()
-    if (library) out.push(...libraryTools(librarySource(library), originOf(request)))
+    if (library) {
+      out.push(...libraryTools(librarySource(library), originOf(request)))
+      // Only offered once some food data is saved, so it costs nothing until then.
+      if (library.food.count() > 0) out.push(...foodTools(library.food))
+    }
   }
   return out
 }
