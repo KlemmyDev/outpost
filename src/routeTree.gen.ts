@@ -19,6 +19,7 @@ import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as PowerRouteImport } from './routes/power'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ApiHealthzRouteImport } from './routes/api/healthz'
+import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as FirstAidIndexRouteImport } from './routes/first-aid/index'
 import { Route as FirstAidTopicRouteImport } from './routes/first-aid/$topic'
 import { Route as LibraryIndexRouteImport } from './routes/library/index'
@@ -86,6 +87,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const ApiHealthzRoute = ApiHealthzRouteImport.update({
   id: '/api/healthz',
   path: '/api/healthz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMcpRoute = ApiMcpRouteImport.update({
+  id: '/api/mcp',
+  path: '/api/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FirstAidIndexRoute = FirstAidIndexRouteImport.update({
@@ -190,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/power': typeof PowerRoute
   '/settings': typeof SettingsRoute
   '/api/healthz': typeof ApiHealthzRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/first-aid/$topic': typeof FirstAidTopicRoute
   '/library/saved': typeof LibrarySavedRoute
   '/library/search': typeof LibrarySearchRoute
@@ -218,6 +225,7 @@ export interface FileRoutesByTo {
   '/power': typeof PowerRoute
   '/settings': typeof SettingsRoute
   '/api/healthz': typeof ApiHealthzRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/first-aid/$topic': typeof FirstAidTopicRoute
   '/library/saved': typeof LibrarySavedRoute
   '/library/search': typeof LibrarySearchRoute
@@ -249,6 +257,7 @@ export interface FileRoutesById {
   '/power': typeof PowerRoute
   '/settings': typeof SettingsRoute
   '/api/healthz': typeof ApiHealthzRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/first-aid/$topic': typeof FirstAidTopicRoute
   '/library/saved': typeof LibrarySavedRoute
   '/library/search': typeof LibrarySearchRoute
@@ -281,6 +290,7 @@ export interface FileRouteTypes {
     | '/power'
     | '/settings'
     | '/api/healthz'
+    | '/api/mcp'
     | '/first-aid/$topic'
     | '/library/saved'
     | '/library/search'
@@ -309,6 +319,7 @@ export interface FileRouteTypes {
     | '/power'
     | '/settings'
     | '/api/healthz'
+    | '/api/mcp'
     | '/first-aid/$topic'
     | '/library/saved'
     | '/library/search'
@@ -339,6 +350,7 @@ export interface FileRouteTypes {
     | '/power'
     | '/settings'
     | '/api/healthz'
+    | '/api/mcp'
     | '/first-aid/$topic'
     | '/library/saved'
     | '/library/search'
@@ -370,6 +382,7 @@ export interface RootRouteChildren {
   PowerRoute: typeof PowerRoute
   SettingsRoute: typeof SettingsRoute
   ApiHealthzRoute: typeof ApiHealthzRoute
+  ApiMcpRoute: typeof ApiMcpRoute
   ApiFeaturesIdRoute: typeof ApiFeaturesIdRoute
   ApiMapWaypointsDotgpxRoute: typeof ApiMapWaypointsDotgpxRoute
   ApiUpdatesChannelRoute: typeof ApiUpdatesChannelRoute
@@ -452,6 +465,13 @@ declare module '@tanstack/react-router' {
       path: '/api/healthz'
       fullPath: '/api/healthz'
       preLoaderRoute: typeof ApiHealthzRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mcp': {
+      id: '/api/mcp'
+      path: '/api/mcp'
+      fullPath: '/api/mcp'
+      preLoaderRoute: typeof ApiMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/first-aid/': {
@@ -629,6 +649,7 @@ const rootRouteChildren: RootRouteChildren = {
   PowerRoute: PowerRoute,
   SettingsRoute: SettingsRoute,
   ApiHealthzRoute: ApiHealthzRoute,
+  ApiMcpRoute: ApiMcpRoute,
   ApiFeaturesIdRoute: ApiFeaturesIdRoute,
   ApiMapWaypointsDotgpxRoute: ApiMapWaypointsDotgpxRoute,
   ApiUpdatesChannelRoute: ApiUpdatesChannelRoute,

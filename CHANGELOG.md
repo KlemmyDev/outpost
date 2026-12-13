@@ -8,6 +8,14 @@ CalVer (`YYYY.M.D`).
 
 ### Added
 
+- Connections: assistants on the home network, like Quill, can search and read
+  the Library over MCP at `/api/mcp`. Make a key in Settings › Connections
+  (it's off until you do). Two read-only tools: `search_library` finds pages
+  across every book with a line of text and their length, and `read_article`
+  gives a page's opening and sections, then one section at a time in parts
+  small enough for a local model. References, infoboxes and pictures are left
+  out, and pages read this way don't go into the Library's history.
+  `/api/healthz` now says `"app": "Outpost"` and where the MCP server is.
 - Library hub: the Library's front page now brings every book together.
   Today in the library shows five pages from across the shelves with their
   pictures and opening lines (the same all day, or shuffle for more). Eight
