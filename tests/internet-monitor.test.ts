@@ -27,7 +27,8 @@ function setup() {
   const store = new InternetStore(db)
   const sent: Omit<NotifyInput, 'feature'>[] = []
   let next: Health = 'online'
-  let clock = Date.parse('2026-11-27T10:00:00Z')
+  // Relative to now, on a whole minute: the monitor judges "the last 7 days" by the real clock.
+  let clock = Math.floor(Date.now() / 60_000) * 60_000 - 3_600_000
   const probe = async (): Promise<Sample> => {
     clock += 60_000
     const latencyMs = next === 'offline' ? null : next === 'degraded' ? 400 : 20
