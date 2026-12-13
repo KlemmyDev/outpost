@@ -5,6 +5,7 @@ import { articles, count, monthYear } from './format'
 import { browseCatalog, checkBookUpdates, controlDownload, getDownloads, getRecommended, removeBook, setParallelDownloads, startDownload } from './library.functions'
 import { BookIcon } from './ui/BookIcon'
 import { DownloadBar } from './ui/DownloadBar'
+import { FoodSection } from './ui/FoodSection'
 import { GuidesSection } from './ui/GuidesSection'
 import { GUIDES_BOOK } from './guides/catalog'
 import { flavourLabel, isAppBook, type Book, type CatalogEntry, type CatalogPage, type Download, type Recommendation, type SourcesData, type StorageInfo } from './types'
@@ -206,6 +207,7 @@ export function SourcesPage({ initial }: { initial: SourcesData }) {
       </section>
 
       <GuidesSection />
+      <FoodSection />
       <Recommended ctx={ctx} />
       <Browse ctx={ctx} />
     </main>

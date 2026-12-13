@@ -66,7 +66,7 @@ async function makeHub(pages: Record<string, string>, searches: Record<string, S
 
   const db = openDatabase(join(dir, 'o.db'))
   const { MIGRATIONS } = await import('#/features/library/store.server')
-  db.exec(MIGRATIONS.at(-1) as string)
+  db.exec(MIGRATIONS.find((m) => typeof m === 'string' && m.includes('CREATE TABLE library_previews')) as string)
   const books = [book('cook_en', 'FOSS cooking', 'foss.cooking_en_all'), book('wiki_en', 'Wikipedia', 'wikipedia_en_all'), book('maps_en', 'Niue', 'maps_en_niue')]
   let randoms = 0
   const library = {

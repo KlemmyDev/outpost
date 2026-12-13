@@ -3,6 +3,7 @@ import { getPlatform } from '#/platform/server/platform.server'
 import { cleanArticle } from './article.server'
 import { GUIDES_BOOK, GUIDES_TITLE, type GuidesData } from './guides/catalog'
 import { DEFAULT_PARALLEL } from './downloads.server'
+import type { FoodData } from './food/catalog'
 import { getLibraryReady, PARALLEL_KEY } from './server'
 import { isAppBook } from './types'
 import type { Discover, Preview, TopicReads, TopicSummary } from './hub'
@@ -300,6 +301,26 @@ export const refreshGuides = createServerFn({ method: 'POST' }).handler(async ()
   library.guides.refreshAll()
   return library.guides.list()
 })
+
+// Food data
+
+export const getFoodData = createServerFn({ method: 'GET' }).handler(async (): Promise<FoodData> => (await lib()).food.list())
+
+export const saveFoodData = createServerFn({ method: 'POST' })
+  .validator((d: { ids: string[] }) => ({ ids: Array.isArray(d?.ids) ? d.ids.filter((x): x is string => typeof x === 'string').slice(0, 10) : [] }))
+  .handler(async ({ data }) => {
+    const library = await lib()
+    library.food.enqueue(data.ids)
+    return library.food.list()
+  })
+
+export const removeFoodData = createServerFn({ method: 'POST' })
+  .validator((d: { id: string }) => ({ id: str(d?.id, 50) }))
+  .handler(async ({ data }) => {
+    const library = await lib()
+    library.food.remove(data.id)
+    return library.food.list()
+  })
 
 /** The hub's picks for today, and cards for what was being read. */
 export const getHubFeed = createServerFn({ method: 'GET' })

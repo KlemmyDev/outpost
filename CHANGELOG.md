@@ -8,6 +8,13 @@ CalVer (`YYYY.M.D`).
 
 ### Added
 
+- Library › Sources › Food data: save what foods contain per 100 g (energy,
+  protein, fat, saturated fat, carbohydrate, sugars, fibre, sodium) from the
+  Australian Food Composition Database (FSANZ) and USDA's SR Legacy and
+  Foundation Foods, about 9,800 foods in all, straight from each publisher.
+  They're kept in the database, not as books. Assistants connected over MCP
+  get a `lookup_food` tool once any are saved, with values per 100 g or for
+  an amount in grams.
 - Connections: assistants on the home network, like Quill, can search and read
   the Library over MCP at `/api/mcp`. Make a key in Settings › Connections
   (it's off until you do). Two read-only tools: `search_library` finds pages

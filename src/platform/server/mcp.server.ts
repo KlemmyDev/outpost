@@ -48,7 +48,7 @@ export async function handleRpc(msg: Rpc, tools: McpTool[], version: string): Pr
         capabilities: { tools: {} },
         serverInfo: { name: 'outpost', title: 'Outpost', version },
         instructions:
-          "Outpost is the home's offline library: Wikipedia, WikiMed, Australian first aid and emergency guides and more. Search once, then read the best result. Read one section of a long article rather than all of it.",
+          "Outpost is the home's offline library: Wikipedia, WikiMed, Australian first aid and emergency guides and more, and food composition data when it's saved. Search once, then read the best result. Read one section of a long article rather than all of it.",
       })
     }
     case 'ping':

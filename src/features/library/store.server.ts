@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite'
+import { FOOD_MIGRATIONS } from './food/food.server'
 import type { Migration } from '#/platform/server/db.server'
 import type { Bookmark, Download, DownloadState, HistoryItem } from './types'
 
@@ -59,6 +60,7 @@ export const MIGRATIONS: Migration[] = [
      made_at    INTEGER NOT NULL,
      PRIMARY KEY (content_id, path)
    )`,
+  ...FOOD_MIGRATIONS,
 ]
 
 /** History keeps this many pages, newest first. */

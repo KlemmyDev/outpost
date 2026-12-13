@@ -4,6 +4,7 @@ import { getPlatform } from '#/platform/server/platform.server'
 import type { FeatureServer } from '#/platform/server/runtime.server'
 import { Catalog } from './catalog.server'
 import { DEFAULT_PARALLEL, DownloadManager } from './downloads.server'
+import { FoodManager } from './food/food.server'
 import { GuideManager } from './guides/guides.server'
 import { Hub } from './hub.server'
 import { KiwixClient } from './kiwix.server'
@@ -19,6 +20,8 @@ export class Library {
   readonly catalog = new Catalog()
   /** The hub's topics and picks; set once the Library starts. */
   hub!: Hub
+  /** Food composition data (per 100 g), for assistants; set once the Library starts. */
+  food!: FoodManager
   private bookCache: { at: number; books: Book[] } | null = null
   /** Books just removed, hidden until Kiwix notices the file has gone. */
   private removed = new Map<string, number>()
@@ -148,12 +151,14 @@ export const server: FeatureServer = {
     const guides = new GuideManager(ctx.db, join(dir, 'guides'), ctx)
     library = new Library(new KiwixClient(process.env.KIWIX_URL || 'http://kiwix:8080'), store, downloads, guides)
     library.hub = new Hub(library, ctx.db, ctx.settings, join(dir, 'guides'))
+    library.food = new FoodManager(ctx.db, ctx)
     await downloads.start()
     await guides.start()
   },
   stop() {
     library?.downloads.stop()
     library?.guides.stop()
+    library?.food?.stop()
     library = null
   },
 }

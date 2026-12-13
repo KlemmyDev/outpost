@@ -149,6 +149,10 @@ and the key, sent as `Authorization: Bearer <key>`.
 
 - **`search_library`** finds pages in every book, or one, with a line of text
   and the word count of each.
+- **`lookup_food`** (once food data is saved in Library › Sources) gives a
+  food's energy, protein, fat, carbohydrate, sugars, fibre and sodium per
+  100 g, or for an amount in grams, from the Australian Food Composition
+  Database and USDA's data.
 - **`read_article`** gives a page's opening and a numbered list of its
   sections (or the whole page, if it's short). A section is then read on its
   own, in parts of about 5,000 characters.
