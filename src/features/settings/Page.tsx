@@ -1,3 +1,4 @@
+import { ConnectionsPanel } from './ConnectionsPanel'
 import { FeaturesPanel } from './FeaturesPanel'
 import { NotificationsPanel } from './NotificationsPanel'
 import { UpdatesPanel } from './UpdatesPanel'
@@ -11,6 +12,7 @@ export function SettingsPage() {
       <UpdatesPanel />
       <NotificationsPanel />
       <FeaturesPanel />
+      <ConnectionsPanel />
     </main>
   )
 }

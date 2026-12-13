@@ -139,6 +139,24 @@ introductions only.
   and night themes, five text sizes, saved pages and history. **Original
   layout** opens the page as the book made it, sandboxed.
 
+## Connections
+
+An assistant on the home network that speaks MCP, like
+[Quill](https://github.com/KlemmyDev/quill), can search and read the Library.
+Turn it on in **Settings › Connections** with **Make a key**, then add Outpost
+in the assistant with the address shown there (`http://<outpost>:3000/api/mcp`)
+and the key, sent as `Authorization: Bearer <key>`.
+
+- **`search_library`** finds pages in every book, or one, with a line of text
+  and the word count of each.
+- **`read_article`** gives a page's opening and a numbered list of its
+  sections (or the whole page, if it's short). A section is then read on its
+  own, in parts of about 5,000 characters.
+
+Both only read. Every answer stays under about 6 KB, so a few lookups fit in a
+local model's context. Pages read this way don't appear in the Library's
+history. `/api/healthz` reports `"mcp": "/api/mcp"`, so assistants can find it.
+
 ## Emergency
 
 **Emergency** follows official warnings for your state: the Bureau of
